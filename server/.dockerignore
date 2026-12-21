@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements.lock.txt
+!main.py
+!workspace_server.py
+!practice_quiz.html
+!code_contract.py
+!journal.py
+!journal_prompt.md
+!journal_syllabus.json
+!local_security.py
+!vision_images.py

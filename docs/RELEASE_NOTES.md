@@ -1,0 +1,406 @@
+# Browser Assistant 2.9.62
+
+- Fix numeric matrix questions whose raw TeX/MathJax rendering changed the extracted question identity during an answer request. Read every matrix in an inline equation, retain labels and signs, remove duplicate renderer text and normalize equivalent TeX/MathML numeric layouts to the same row-separated representation.
+- Preserve the existing stale-answer check: changing a matrix value or option order still discards a pending answer. This change does not bypass question identity, verification or selection safeguards. Unsupported/symbolic structures are not guessed into numeric matrices.
+- Recognize complete numeric DOM matrices when independently binding TeX answers; use exact rational matrix values, not approximate decimal matching. Code-output contexts remain excluded from the new DOM-matrix recognition path.
+- Regression tests cover multi-matrix blocks, equivalent re-rendering, repeated extraction, changed cells/order and Text/Vision answer binding. Synthetic Chrome tests change the matrix rendering during a mocked answer request and verify both recovery and stale-answer rejection without any selection or submission.
+
+# Browser Assistant 2.9.61
+
+- Fix a false incomplete-code rejection for documented Python functions, including linear vector combinations whose copied docstring contains `c1*v1 + ... + ck*vk`. The validator previously rejected every occurrence of three dots or a Unicode ellipsis before independent review, even when the implementation was complete.
+- Inspect Python syntax to distinguish prose/string content from actual Ellipsis placeholder values. Accept documented formulas, comment text, literal output strings, NumPy-style ellipsis indices and variadic tuple type annotations. Keep standalone ellipsis bodies, `return ...`, assignment placeholders, malformed source and other incomplete logic blocked. Code is not rewritten or executed by this check.
+- Preserve the starter signature, syntax checks, sample review, correction limits and independent pre-submission review. Regression tests cover direct validation, bounded placeholder repair and a weighted-vector function with traced samples. The PR #26 rollback and previous return-value/fraction fixes remain in place.
+
+# Browser Assistant 2.9.60
+
+- Fix fraction-based math scans that could fail exact option binding before their independent check. Preserve a single TeX annotation or structural MathML fraction, including its sign, instead of joining MathML, annotation and visual renderer copies into unreadable text. Existing numeric matrix extraction remains in place.
+- For identified scalar math questions, bind exact rational equivalents such as TeX fractions and plain `59/6`. Keep wrong signs, denominators, conflicting option letters and different units unconfirmed. Unit omission is accepted only when every displayed numeric choice has the same unit. Duplicate numeric choices remain ambiguous when no letter disambiguates them. No approximate decimal tolerance or expression evaluation is introduced.
+- Text/Vision still independently confirm the answer and return the original displayed option text. Code-output questions keep exact formatting comparisons. Regression tests cover fraction extraction, value/unit rejection, canonical binding and the verified Vision route; synthetic Chrome QA uses mocked API responses and makes no course selection or submission.
+
+# Browser Assistant 2.9.59
+
+- Fix a confirmed review loop for function-only Python questions such as column-vector conversion. Production logs showed correct nested-list values rejected because Python list representation differed from the judge's NumPy-style sample display; later corrections changed the function to return strings or arrays and were rejected for violating its list return contract.
+- For an explicit list-returning top-level Python starter with finite numeric nested-list samples, compare predicted return values by element values, ordering, row lengths and shape. Parse a small numeric display grammar without evaluating code. Preserve exact stdout comparison for full programs and unsupported formats. Wrong values, shape and unconfirmed reviews still fail.
+- Generation and correction instructions preserve the original signature and plain-list return type, explain serialized argument displays, and omit stdout line-width repair hints for returned lists. No driver, print formatting or NumPy dependency is added to match the judge's display.
+- Offline tests cover the false-rejection case, wrong shapes, string-return correction, unsafe/malformed displays and strict ordinary stdout formatting. The PR #26 rollback, hosted API authentication and earlier answer-verification safeguards remain in place.
+
+# Browser Assistant 2.9.58
+
+- Revert PR #26, merge commit `dc9d4195fcda00a19270ba3b2dd7aee4a7e66797`, at the user's explicit request. Restore the application behavior from the first parent, release 2.9.53, while keeping the later authenticated Render connection repair.
+- Remove the merge's application request-budget cap, which produced the reported HTTP 422 pause, along with its Ask/study tools, new history page/scratchpad, launchers, watchdog and associated automation/UI changes. The follow-up 2.9.57 budget accounting wrapper is also removed because the budget feature it depended on is being reverted. Provider quotas, bounded provider retries and answer verification remain in force.
+- Preserve existing server URL/password settings, exact Render hostname authentication and invalid-URL/redirect safeguards. No local server or startup task is installed or launched by this release. Earlier scan, coding and Vision clarification fixes through 2.9.53 remain available.
+- This is a new revert commit and version; existing commits and tags remain in Git history. The 2.9.57 package publishing check stopped before release assets were created. Version 2.9.58 delivers the final requested rollback instead of that superseded update.
+
+# Browser Assistant 2.9.57
+
+- Fix reproduced false per-request output-budget exhaustion: previously every Groq attempt permanently charged its requested maximum even when it returned a short completion. Text, Vision and transport retries now share a single reserve/settle wrapper. Successful responses charge reported completion usage and release unused capacity for subsequent verification.
+- Known HTTP 401/402/403/413/429 rejections release their unused output reservation but still count toward the existing attempt limit. Timeouts, unknown usage, malformed usage and uncertain failures keep conservative reservations. Settlement happens only around the SDK call, so a later failed validation or nested retry cannot refund an earlier completed generation twice.
+- Attempt and output caps are retained at their existing defaults. A genuine budget exhaustion leaves the answer unconfirmed and identifies the application allowance rather than suggesting that a small question must be shortened or that a provider quota reset will fix it. Provider rate limits and answer verification remain enforced.
+- Offline regression coverage includes short-answer verification, key rotation, unknown usage, real budget caps, nested truncation retries and the Vision path. The reported production request's exact call sequence could not be read because Render's log retrieval was unavailable; no live course answer or submission was used to test the accounting fix.
+
+# Browser Assistant 2.9.56
+
+- Fix the hosted-connection regression introduced by the local-feature merge: the running Render backend rejected its public hostname with HTTP 400, and the latest extension had stopped reading saved backend settings. Restore the Backend connection popup and saved HTTPS URL/API password forwarding for health, scans and other allowed routes.
+- The backend accepts Render's documented exact `RENDER_EXTERNAL_HOSTNAME` only when `SERVER_API_TOKEN` is configured; it does not trust arbitrary Render tenants or forwarded host headers. Requests still require the configured bearer password and a permitted origin. Custom hosted domains use `SERVER_ALLOWED_HOSTS`. Local loopback defaults and the extension-owned private history boundary remain in place.
+- Invalid remote URLs are blocked rather than silently redirected to a local API. Requests refuse redirects, preventing private payloads from moving to another server. No credentials are included in this release.
+- Regression coverage includes hosted health/inference routing, bearer authentication, host/origin rejection, local defaults, private history restrictions and synthetic Chrome popup settings. Existing local tools and upstream changes from 2.9.54–2.9.55 are retained.
+
+# Browser Assistant 2.9.55
+
+- The Scan History button opens the extension-owned history page. Saved scans load and clear there without exposing history from other websites to a content script.
+- The scan panel includes a code scratchpad for manual drafts. Its text stays in the panel when it rerenders during the current page session.
+- The isolated Chromium safety test now covers the working history flow, failed and confirmed deletion, stored markup shown as text, and exact code transfer.
+- Fork maintainers can run the full CI workflow manually if automatic pull-request checks are unavailable.
+
+# Browser Assistant 2.9.54
+
+- Merges upstream changes through 2.9.53, including strict manual scan verification, Vision recovery, sentence rearrangement, keyword transformations, external IDE safety, and word-limited writing checks. Local history, practice helpers, and launcher tools remain available.
+- The panel now offers Ask for general typed questions. It sends only the question and displays the answer as text. The webpage Summary control is removed. Existing Text and Vision scans continue to use detected page questions.
+- QA Control recognizes jumbled events as ordering questions, checks the order, and supports both Select only and Answer & submit modes.
+- Text and Vision requests share an explicit Groq call/output reservation budget. When all keys are cooling down, the API returns a rate-limit response with Retry-After. Oversized questions fail clearly instead of being silently shortened.
+- Ask uses the active model wrapper with its 1024-token output cap. QA Control receives cooldown seconds in the response body. General scans preserve the typed question while fitting the 60,000-character API limit; full-page Vision sends at most five images.
+- Automated regression checks use mocked providers and local fixtures. They do not establish perfect answer accuracy or an unlimited provider quota. App 2 compatibility was not tested because no App 2 integration interface is available.
+
+- Integrates upstream 2.9.53 Vision clarification: strict single-choice disagreements receive one bounded blind review and confirmation; genuinely ambiguous or incomplete evidence still withholds an answer.
+
+# Browser Assistant 2.9.53
+
+- Strict single-choice Vision scans no longer stop immediately on the first pair of conflicting valid options. One clarification review and one fresh independent confirmation re-solve from the original evidence without seeing prior candidate answers or each other's reasoning. Both must explicitly rule out ambiguity, provide reasoning and bind the same exact displayed option. Merely repeating an option without this review remains insufficient.
+- Primary and independent prompts distinguish stated/default conditions from extra assumed runtime states. If missing conditions can change the answer, scans report that the question needs clarification rather than suggesting the screenshot alone is at fault. This includes readable-stream questions whose answer depends on paused versus flowing mode; no question-specific answer is hardcoded.
+- Normal agreement uses the same number of calls. Recoverable disagreement uses at most two additional verification calls per model and may take longer or consume more quota. A failed review or genuine ambiguity leaves the answer unconfirmed. Typed answers, sentences, checkbox questions and chart comparison contracts retain their existing safeguards. Model agreement cannot guarantee correctness.
+- Regression checks use mocked providers and synthetic browser fixtures; no live assessment is filled or submitted.
+
+# Browser Assistant 2.9.52
+
+- MCQ response repair now preserves the original question and answer format. It no longer asks for Python implementation code after a non-code answer fails validation. Nonempty malformed responses get a bounded format repair; explicit empty answers remain unconfirmed.
+- A Vision completion that reaches its output limit gets one retry with a larger budget (capped at 8192 tokens), unchanged evidence and a compact-JSON reminder. Recovered answers still require normal verification. Confirmed disagreement is not retried into acceptance.
+- Primary and independent visual solves can use full supplied code/question text for portions outside the screenshot viewport. Actual chart/image facts still require readable visual evidence. Typed-answer checks reject option labels and preserve signs, case and significant spaces.
+- Failed scans distinguish disagreement, unreadable evidence, incomplete context, invalid output, exhausted output budget and writing-review failure. These changes fix reproduced recovery gaps; they cannot guarantee every model answer or eliminate genuine uncertainty.
+- Regression tests use mocked providers and locally fulfilled browser fixtures. Chrome 158.0.8127.108 checks verify useful errors, successful verified recovery, and no displayed answer when agreement is absent. No live course submission was used.
+
+# Browser Assistant 2.9.51
+
+- Recognize writing prompts with an explicit word range, including 100–140-word reviews and essays. Preserve the full instructions and notes, request a finished response, and use the existing single-field fill/submission flow after verification.
+- Text and Vision check word count mechanically and review the candidate for coverage, relevance, style, coherence and grammar. Open-ended writing uses a candidate review rather than exact wording agreement between independently generated drafts. Failed or uncertain review leaves the answer unconfirmed; it does not guarantee a particular score.
+- Synthetic essay/review browser checks passed on Chrome 158.0.8127.107. Backend checks use mocked providers and cover word-count rejection, missing review criteria and independent candidate review. No live assessment was submitted.
+
+# Browser Assistant 2.9.50
+
+- Reading keyword transformations with "Write the answer for sentence (1/2/3)" now connect the numbered source blanks and required words to their matching answer boxes. No extra two-to-five-word restriction is inferred when the page does not state one.
+- The existing grouped-answer flow independently verifies all phrases before filling any field, confirms every entered value, then uses the shared Submit. Missing fields, duplicate numbering or an unconfirmed answer prevent group submission.
+- Chrome 158.0.8127.107 synthetic practice checks covered three matching boxes, complete-group submission and no writes/submission when the third answer was unconfirmed. Providers and submission were mocked; no live assessment was submitted.
+
+# Browser Assistant 2.9.49
+
+- Text and Vision scans recognize slash-delimited jumbled sentences with a textarea as sentence rearrangement. Prompts and visual verification request the complete typed sentence, with no invented option letter or option list.
+- Sentence candidates must use every supplied fragment exactly once, including duplicate words and complete multiword fragments. Independent solves must agree on the word order. Only initial capitalization and final sentence punctuation are cosmetic in this mode; ordinary exact-value and code-output comparisons retain their existing behavior.
+- Missing fragments, changed words and unresolved order disagreements remain unconfirmed with sentence-specific guidance. Manual scans display an answer without filling or submitting the practice field.
+- Synthetic Text/Vision browser checks passed on Chrome 158.0.8127.37 with mocked providers and screenshots. Backend checks cover duplicate/omitted/added words, inflection changes, fragment integrity and capitalization/punctuation variants. No live course submission was used for QA.
+
+# Browser Assistant 2.9.48
+
+- Pseudocode MCQ hydration now keeps inline values such as the deletion target `15` and complete tree inputs alongside the full editor model. Those values are also retained in question identity, preventing an old answer from targeting an otherwise similar question with a different input. Long prompt inputs are no longer silently cut at 12000 characters.
+- Single-choice code and complexity practice/review questions require independent answer agreement before selection. Text and visual verification use the actual supplied branches and inputs, distinguish height H from node count N, and check general versus worst-case costs rather than assuming a balanced tree or a particular two-child replacement method.
+- Checkbox code questions require agreement with the original solve; repeating a disagreeing checker no longer replaces its answer. Text verification requires an independent model. Unavailable checks leave the question for review.
+- Chrome 158.0.8127.37 QA used split-pane synthetic BST questions, horizontally clipped input and offscreen model source. Missing/disagreeing agreement produced no selection or submission. Provider and grading responses were mocked; no live course submission was used. These safeguards reduce unchecked answers and do not guarantee every answer is correct.
+
+# Browser Assistant 2.9.47
+
+- External Node.js IDE exercises such as Read and Print Directory now open the matching IDE, inspect a unique JavaScript target and its current source, and generate code for that file. An explicit filename in the question takes priority; generic filesystem exercises no longer inherit app.js/Express assumptions.
+- Reviewed code is written only when the original file still matches the inspection. Full Monaco replacements have undo boundaries. Multiple target files, unreadable nonempty editors, read-only files and intervening edits require review.
+- The terminal checks the exact saved SHA-256 and runs `node --check` before the question's `ccbp submit` command. Completion requires a new successful matching grading report. This flow currently supports a single JavaScript file; model review does not guarantee passing every test.
+- Verified on Chrome 158.0.8127.37 using locally fulfilled IDE fixtures and mocked editor/terminal responses, plus extension and backend regression suites. No live course submission was used for QA.
+
+# Browser Assistant 2.9.46
+
+- Manual Text Scan and Vision Scan request strict agreement for detected single-choice questions. Answers are displayed only when verification and agreement flags are present and the exact option matches. Text uses a separate model; vision uses blind repeated visual checks with the configured model.
+- Preformatted question code is retained in manual requests even without Ace/Monaco editor snapshots. Uncertainty and disagreement produce an error rather than displaying an unconfirmed answer. These checks reduce unchecked answers but do not guarantee correctness.
+
+# Browser Assistant 2.9.45
+
+- CCBP classroom single-choice quizzes request strict agreement and pause before selecting anything when it is unavailable. Text confirmation uses another model; a disagreeing verifier cannot overrule the first answer through repeated identical guesses. Ordinary practice keeps its existing verification behavior.
+- Classroom code MCQs now hydrate and recheck full editor models. Question and option code retains line breaks/indentation, and backend option parsing accepts complete multiline bodies with sequential labels.
+- Visual single-choice confirmation binds answers to the displayed options. Existing diagram readability, checkbox, ordering and chart arithmetic checks remain in place.
+- The results-only screenshot cannot identify the three incorrect answers. These safeguards address reproduced pipeline gaps; model agreement is not proof of correctness or a 5/5 guarantee. Review questions paused for disagreement.
+
+# Browser Assistant 2.9.44
+
+- Coding automation no longer mistakes Python placeholder comments for required function signatures.
+- Incomplete C++ class starters are balanced for interface extraction; accidentally appended top-level Python code is excluded from the C++ starter instructions. This repair applies only to starter context, not generated code. Selected-language syntax, class names, access, parameter types and signature validation remain enforced.
+
+# Browser Assistant 2.9.43
+
+- Vision sends complete images at a maximum dimension of 1600 pixels. If a provider rejects input size, it retries at 1280 then 1024 pixels, preserving every image and the full question/options.
+- An input that still exceeds the provider limit returns HTTP 413 with clear guidance; automation does not replay that same oversized request. Provider quotas still apply, and unreadable evidence remains subject to existing validation.
+
+# Browser Assistant 2.9.42
+
+- Configure `GROQ_API_KEY` and optional `GROQ_API_KEY_2` through `GROQ_API_KEY_7`. Empty, duplicate and placeholder values are skipped. Provider limits still apply.
+- Automation waits for a vision provider's explicit cooldown (up to five minutes per wait) and retries answer generation up to three total attempts. Stop cancels waiting; changed questions cannot receive stale answers.
+
+# Browser Assistant 2.9.41
+
+- The popup can save a hosted HTTPS backend URL and its API password, while leaving existing local `127.0.0.1:8000` use unchanged.
+- A public Render backend requires `SERVER_API_TOKEN`; requests without the matching Bearer password are rejected before any model call.
+
+# Browser Assistant 2.9.40
+
+- Coding description extraction removes hidden content and Ace measurement/input/gutter text. Read-only Ace examples are converted to separate source lines instead of concatenating editor internals into the prompt.
+- Sample spaces and line breaks are preserved, including trailing spaces required by star-pattern tasks.
+- QA Control shows the coding problem title rather than the entire extracted description in its current-question box.
+
+## Browser Assistant 2.9.39
+
+- Coding review allows two correction cycles. Repair prompts include the required code schema and exact sample output lines and widths, preserving meaningful spaces and newlines.
+- A malformed correction or a review verdict returned in place of code gets one regeneration. Corrected code must pass language, syntax, completeness, starter-interface and independent checks before it is returned.
+- If all candidates still fail independent checks, the response identifies code verification rather than presenting the problem as an API/provider outage.
+
+## Browser Assistant 2.9.38
+
+- Coding batches select the question's navigation arrow instead of clicking a row or bookmark control. Unlabelled portal SVG arrows work with handlers on the icon or its wrapper.
+- Chromium coverage checks automatic opening through links and both SVG handler layouts with the assistant panel closed.
+
+## Browser Assistant 2.9.37
+
+- Press Alt+J to start Reflective Journal from the journal page, the assessments list, or the separate panel.
+
+## Browser Assistant 2.9.36
+
+- Reflective Journal tries the backup Groq model before local Ollama. GPT-OSS requests use structured JSON and low reasoning effort to leave room for all five sections. The 80-word check still runs for every section.
+
+## Browser Assistant 2.9.35
+
+- Text answer verification requires agreement across the complete answer set. Unusable independent checks and partial agreement return a review result before selection or submission.
+- Pseudocode answers go through independent verification using the complete supplied code. A matching code pattern alone no longer marks the answer verified.
+
+## Browser Assistant 2.9.34
+
+- Short-answer questions use an exact-value contract, including numeric and pointer literals. Verification retains case, signs, and required formatting.
+- A deferred question gets one fresh solve when it returns during the same run. A second unsuccessful verification leaves it for review.
+- Queue initialization checks use the supplied implementation to distinguish array indices and linked-node pointers.
+
+## Browser Assistant 2.9.33
+
+- Stack question reviews trace the supplied implementation, including loop bodies and conditions, two-stack transfers, capacity and underflow, monotonic comparisons, and complexity.
+- When two complete checks agree that none of the displayed options fits the question, QA Control gives that specific reason for review.
+- Includes the general drag-and-drop ordering improvements from v2.9.32.
+
+## Browser Assistant 2.9.32
+
+- The common ordering verifier accepts a complete independently ordered list of the displayed step texts and maps it back to the current row numbers.
+- Clear JSON instructions and checks for missing, duplicate, conflicting, or unfamiliar steps improve verification across different ordering questions.
+- The supplied next-greater-element example is also checked locally before the assistant moves the rows and submits.
+
+## Browser Assistant 2.9.31
+
+- Coding requests retain the complete description, examples, and starter interface. Local fallback reports when it cannot fit the full request.
+- Coding review compares the reviewer's predicted outputs for clearly labeled examples with the displayed outputs and sends mismatches back for correction.
+- Text Scan on a recognized coding page reads the problem and current editor directly.
+
+## Browser Assistant 2.9.30
+
+- Linked groups containing checkbox questions now verify and apply all correct choices before submitting the group.
+- Includes v2.9.29's local verification for the reported linked-list stack push and pop questions.
+
+## Browser Assistant 2.9.29
+
+- Checkbox answers require verification of the full set of choices. The assistant leaves a question for review when it cannot verify that set.
+- Linked-list stack push and pop questions matching the practice examples are checked locally.
+
+## Browser Assistant 2.9.28
+
+- QA Control moves CCBP practice rows using the portal's drag handles. The temporary drag preview is excluded from the row count, and the full displayed order is checked before submission.
+
+## Browser Assistant 2.9.27
+
+- Maintenance release: added regression coverage for the journal-ready QA Control panel path. The panel opens only when the detected journal matches, and an already-open panel is reused.
+
+## Browser Assistant 2.9.26
+
+- QA Control verifies linked-list stack pop ordering before dragging. It checks for an empty stack, saves the old top, advances top, and deletes the saved node.
+
+## Browser Assistant 2.9.25
+
+- QA Control can now move practice rows whose drag handle must be pressed to enable dragging. The full displayed order is verified before Submit.
+
+## Browser Assistant 2.9.24
+
+- The practice drag adapter targets the upper or lower half of the destination row according to the move direction.
+- When a drag does not take effect, the panel shows the verified order using the current row numbers.
+
+## Browser Assistant 2.9.23
+
+- Linked-list stack push exercises use a local dependency check to order the displayed steps.
+- The drag adapter finds the current row after the practice page repaints its controls. The final order is checked before submission.
+
+## Browser Assistant 2.9.22
+
+- In AUTO mode, Vision Scan summarizes the visible requirements on readable assignment overview pages. Questions still use the answer verification flow.
+- The ReLU tensor-parallelism question is checked locally. ReLU operates on each activation independently, so each shard can apply it to its own activations.
+
+## Browser Assistant 2.9.21
+
+- The interface is transparent and monochrome: every surface lost its fill, gradient, blur, shadow and colour, so the page shows through and borders, type and spacing carry the structure.
+- The panel reads the page behind it and switches between black text on light pages and white text on dark pages.
+- Correct answers are highlighted in green, with a lighter green on dark pages.
+- Panel shortcuts are now Control + Shift (⌃⇧O/X/S/M) and also work as Chrome commands; reassign them at `chrome://extensions/shortcuts`.
+
+## Browser Assistant 2.9.20
+
+- Alt+A can start a waiting run on the CCBP classroom quiz lobby. The extension waits for the instructor and continues when the first question appears.
+
+## Browser Assistant 2.9.19
+
+- Foundation of Data Science is available for Reflective Journal, with all ten modules from the supplied syllabus and a manual subject option.
+
+## Browser Assistant 2.9.18
+
+- QA Control recognizes Reflective Journal pages on www.sidus.net. The launcher opens the portal on that address.
+
+## Browser Assistant 2.9.17
+
+- Aurora Journal now uses sidus.net for the launcher, shortcuts, and countdown.
+- Stack empty() ordering is solved locally from the displayed steps. Other ordering questions are cross-checked with different step numbering, and the resulting sequence is mapped back to the page.
+
+## Browser Assistant 2.9.16
+
+- The Docker image includes the backend launcher required by its startup command.
+
+## Browser Assistant 2.9.15
+
+- Alt+A starts supported automation directly, including Aurora Reflective Journal. When there is one identifiable ongoing journal, the shortcut opens it from Assessments with the floating panel closed.
+
+## Browser Assistant 2.9.14
+
+- Alt+A starts Batch Coding directly on the CCBP Coding Problem Set and leaves a closed floating panel closed.
+
+## Browser Assistant 2.9.13
+
+- On the CCBP course instructions page, Alt+A uses the visible Start Practice button and continues when the questions load. The shortcut does not open a confirmation dialog or the floating panel.
+
+## Browser Assistant 2.9.12
+
+- Alt+A starts MCQ automation directly on CCBP practice and practice review pages. The shortcut leaves the panel closed if it was closed.
+
+## Browser Assistant 2.9.11
+
+- A Chrome extension loaded from the local workspace automatically reloads after a completed build. Active runs finish first, and the webpage stays open.
+- The panel displays its loaded build in the header and identifies a different running backend version.
+- Drag-and-drop shows a backend restart message when the running server predates ordering verification.
+- Starting the local backend with the existing Python command now watches completed builds. It keeps the terminal open and drains active requests before restarting the server worker.
+- Pseudocode questions on review routes use the full snippet. Recognized linked-list constructor, merge-branch, and loop-count questions are checked against the code locally.
+
+## Browser Assistant 2.9.10
+
+- The six-step sorted linked-list merge exercise uses a local rule and maps each step to its displayed number.
+- Other ordering exercises retry a disagreement and verify that the result contains each displayed step once.
+- Restart the backend after updating to enable the new ordering verification.
+
+## Browser Assistant 2.9.9
+
+- Phrase sets are detected when the portal renders directions separately and puts keywords in individual inline elements.
+- MCQ solving uses the visible prompt associated with the current options and excludes unrelated coding question wrappers.
+- Big-O answers match their displayed options when only backticks or operator spacing differ.
+
+## Browser Assistant 2.9.8
+
+- Continue through numbered reading comprehension, person matching, and sentence gaps with one Submit per passage.
+- Fill sentence transformations after verifying the answer uses two to five words and includes the given word.
+- Restart the matching backend after updating the extension to enable phrase verification.
+
+## Browser Assistant 2.9.7
+
+- Reading sets with one-word text boxes now continue in the same run as multiple-choice reading sets.
+- The extension verifies each word using the shared passage and checks every field before clicking Submit.
+- Update and restart the backend along with the extension to enable one-word verification.
+
+## Browser Assistant 2.9.6
+
+- Reading sets with a shared passage and Submit button now match each numbered blank to its own options.
+- The extension verifies the complete set before selecting answers. It checks the selections together before submitting and waits for the next passage.
+- Install the matching extension and backend versions together to enable linked-answer verification.
+
+## Browser Assistant 2.9.5
+
+- Text scans accept a primary answer when independent verification returns unparseable responses. Linked reading sets in 2.9.6 require agreement on each blank.
+
+## Browser Assistant 2.9.4
+
+- **Alt+A direct automation:** starts, pauses, and resumes the supported run without changing the visibility, position, size, or selected tab of the floating or separate panel. The shortcut is ignored while typing in inputs, textareas, and supported code editors.
+- **Automation history:** records direct run type, page, timestamps, totals, completed count, failed count, and final status in a dedicated SQLite table. Scan history remains separate.
+- **Linked blanks:** a reading passage or form containing multiple answer groups and one Submit button is handled as individual verified answers, then submitted only after every group has been selected.
+
+## Browser Assistant 2.9.3
+
+- The floating panel, popup, journal controls, countdown, and practice quiz use a layered glass theme with blue and teal lighting.
+- Solid primary buttons, recessed fields, and visible keyboard focus make controls easier to distinguish.
+- Text stays opaque across scan results, history, status messages, and disabled controls.
+
+## Browser Assistant 2.9.2
+
+- Text Scan reconnects when the backend starts after the page loads.
+- The local practice quiz sends each option letter once so valid answers match their displayed options.
+- Vision Scan includes illustrations inside recognized answer buttons.
+- Concurrent Groq requests preserve their backup-key order.
+- Missing journal files affect journal generation while other backend routes stay available.
+- The Windows setup instructions use one Python environment for dependency installation and backend startup.
+
+## Browser Assistant 2.9.1
+
+## Separate panel edition
+
+This local edition adds an optional browser window for the assistant controls, explicit tab binding, and viewport clamping when the floating panel changes size. See [Separate Panel Window](SEPARATE_PANEL.md) for setup and recording preview steps.
+
+This rollback restores the Browser Assistant v2.8.26 implementation after the v2.9.0 release. Update the extension and backend together.
+
+# Browser Assistant 2.8.26
+
+- Remove the n8n WhatsApp journal reminder and its setup form. The upgrade clears previously saved webhook settings.
+
+- Press **Alt+A** to start, pause or resume automation. The previous **Alt+Shift+A** remains supported, including when a code editor has focus.
+
+- CCBP Online IDE automation opens `app.js` and pastes the reviewed solution in the editor. Grading starts only after the saved file matches the pasted code and passes a syntax check. If the editor blocks the paste or the save cannot be confirmed, the extension reports the issue for review.
+
+- Add repository instructions for pushing, tagging, and verifying a GitHub Release for every completed update.
+
+- Read rendered numeric matrix rows and verify RREF pivot-count choices locally, including matrices with zero rows. Update the Chrome extension and restart the local backend to use both changes.
+
+- See other active journal countdowns while writing the current journal. The toolbar shows the soonest timer and the popup lists all active timers.
+
+- View the last active journal's estimated time remaining at the bottom left of other websites where Chrome allows Browser Assistant to run.
+
+- The draft screen can restore the last observed countdown after an immediate reload. A temporary zero while the portal clock loads leaves the saved countdown available.
+
+- Pin Browser Assistant in Chrome to see the journal's approximate time remaining across tabs. Open the icon for the countdown in minutes and seconds.
+
+- Show draft recovery instructions when Aurora displays its unsaved-draft notice. Refresh the countdown from the portal clock when it reappears.
+
+- The Guidelines page restores the last observed countdown for that journal after a reload. Elsewhere on Aurora, QA Control displays the last journal countdown.
+
+- View the last journal countdown in QA Control on Aurora's Assessments page.
+
+- Keep the journal countdown available after a reload. Open the Browser Assistant toolbar popup from any tab to see the last journal's estimated time remaining.
+
+- Removed Lab Report from the extension and local backend.
+- Verify the supported Row Parallelism question using the input and weight dimensions.
+
+- Single-choice Text Scan and QA Control compare answers using the displayed option list. One additional blind solve can resolve a disagreement when two answers identify the same choice.
+
+- Text and Vision scans calculate supported 2×2 inverse and matrix multiplication dimension questions from complete page text. Automation can use the result when exactly one displayed option matches.
+
+- A question that cannot be verified no longer ends the run. On supported CCBP practice pages, an available Skip control defers the question and automation continues. On pages without a supported Skip control, review and advance manually to resume the same run.
+- The progress counter shows deferred questions separately from completed answers.
+
+- Text and Vision verification recognize equivalent LaTeX and bracket notation for numeric matrices. A different sign, cell order, or option label still fails verification.
+- An incomplete independent Text Scan verification gets one retry using the original question and options.
+
+- Vision verification now checks the requested chart series, legend, and calculation. A malformed response or disagreement gets one extra independent solve, and results require two matching answers.
+- Vision rate limits now show the provider cooldown. Short waits can retry while the same question remains open.
+- Restart the backend after upgrading so the new verification logic takes effect.
+
+- Install the compiled Chrome extension and local Python backend with `npm install browser-assistant`. See the [npm setup and upgrade instructions](https://github.com/JaswanthCodeHub/browser-assistant/blob/main/README.md#install-and-update-with-npm).
+- Future GitHub release tags publish matching versions to npm after the release checks pass.
+
+The extension and backend ZIPs with SHA-256 checksums are also available. Follow the [GitHub installation instructions](https://github.com/JaswanthCodeHub/browser-assistant/blob/main/README.md#install-from-github).
+
+See the [changelog](https://github.com/JaswanthCodeHub/browser-assistant/blob/main/CHANGELOG.md) for earlier changes.
